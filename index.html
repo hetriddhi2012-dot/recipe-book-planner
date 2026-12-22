@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Recipe Book & Weekly Planner</title>
+  <style>
+    :root {
+      --bg: #f7f3ec;
+      --surface: #fffdf9;
+      --surface-2: #f1eadf;
+      --ink: #2f2923;
+      --muted: #7d746b;
+      --accent: #cf6f32;
+      --accent-soft: #f4dfcb;
+      --green: #647b55;
+      --border: #e8dfd2;
+      --shadow: 0 10px 30px rgba(78, 58, 38, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 Georgia, "Times New Roman", serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1180px; margin: 0 auto; min-height: 100vh; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
+    aside { padding: 28px 20px; border-right: 1px solid var(--border); background: rgba(255,255,255,.35); }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px; display:grid; place-items:center; background: var(--accent); color:white; font-size:21px; }
+    .brand strong { display:block; line-height:1.1; }
+    .brand span { color: var(--muted); font-size:13px; }
+    nav { display:grid; gap:7px; }
+    nav button { border:0; background:transparent; color:var(--muted); text-align:left; padding:11px 12px; border-radius:10px; }
+    nav button.active { background:var(--accent-soft); color:var(--accent); font-weight:bold; }
+    main { padding: 34px 38px 60px; min-width:0; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+    h1 { margin:0; font-size:34px; letter-spacing:-.6px; }
+    .week-controls { display:flex; align-items:center; gap:8px; }
+    .icon-button { width:38px; height:38px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink); }
+    .today { border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:8px 12px; }
+    .day-strip { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-bottom:20px; }
+    .day { border:1px solid var(--border); background:var(--surface); border-radius:12px; min-height:68px; padding:9px 8px; text-align:center; color:var(--muted); }
+    .day strong { display:block; color:var(--ink); font-size:18px; }
+    .day.active { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+    .day.active strong { color:var(--ink); }
+    .grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.85fr); gap:20px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); }
+    .card-head { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--border); }
+    .card-head h2 { margin:0; font-size:18px; }
+    .badge { border-radius:999px; background:var(--accent-soft); color:var(--accent); padding:4px 9px; font-size:12px; }
+    .meals { padding:5px 18px 12px; }
+    .meal { display:grid; grid-template-columns:74px 1fr 34px; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); }
+    .meal:last-child { border:0; }
+    .time { color:var(--muted); font-size:12px; }
+    .meal-name { font-weight:bold; }
+    .meal-detail { color:var(--muted); font-size:13px; }
+    .add { width:32px; height:32px; border:1px solid var(--border); border-radius:50%; background:var(--surface); }
+    .quick { padding:16px; }
+    .quick h3 { margin:0 0 12px; }
+    .tip { border-radius:12px; background:var(--surface-2); padding:14px; margin-top:10px; font-size:14px; }
+    .tip strong { color:var(--accent); }
+    [hidden] { display:none !important; }
+    .toolbar { display:flex; gap:10px; margin-bottom:16px; }
+    .toolbar input { flex:1; min-width:0; border:1px solid var(--border); border-radius:11px; background:var(--surface); padding:11px 13px; }
+    .recipes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .recipe { border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:16px; }
+    .recipe h3 { margin:0 0 5px; font-size:17px; }
+    .recipe p { margin:10px 0 0; color:var(--muted); font-size:13px; }
+    .guidelines { max-width:760px; }
+    .guidelines li { margin:12px 0; }
+    @media (max-width: 850px) {
+      .shell { display:block; }
+      aside { border-right:0; border-bottom:1px solid var(--border); padding:14px 16px; }
+      .brand { margin:0 0 12px; }
+      nav { display:flex; overflow:auto; }
+      nav button { white-space:nowrap; }
+      main { padding:24px 16px 50px; }
+      .grid { grid-template-columns:1fr; }
+      .recipes { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 520px) {
+      h1 { font-size:28px; }
+      .topline { align-items:flex-start; }
+      .today { display:none; }
+      .day-strip { gap:4px; }
+      .day { min-height:58px; font-size:11px; }
+      .meal { grid-template-columns:60px 1fr 34px; }
+      .recipes { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">R</div><div><strong>Recipe Book</strong><span>Weekly Planner</span></div></div>
+      <nav>
+        <button class="active" data-page="planner">▦ Planner</button>
+        <button data-page="recipes">◫ Recipes</button>
+        <button data-page="guidelines">◎ Guidelines</button>
+      </nav>
+    </aside>
+    <main>
+      <section id="planner">
+        <div class="topline">
+          <h1>Weekly Plan</h1>
+          <div class="week-controls"><button class="icon-button" id="prev" aria-label="Previous week">‹</button><span class="today">Week 1</span><button class="icon-button" id="next" aria-label="Next week">›</button></div>
+        </div>
+        <div class="day-strip" id="days"></div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-head"><h2 id="dayTitle">Monday</h2><span class="badge" id="target">~91 g protein</span></div>
+            <div class="meals" id="meals"></div>
+          </div>
+          <div class="card quick">
+            <h3>Daily guidance</h3>
+            <div class="tip"><strong>Eating window</strong><br>Food: 12 pm–8 pm</div>
+            <div class="tip"><strong>Morning</strong><br>Warm fennel water with 1 tsp chia seeds</div>
+            <div class="tip"><strong>Keep in mind</strong><br>Use no extra salt and include one high-potassium food.</div>
+          </div>
+        </div>
+      </section>
+      <section id="recipes" hidden>
+        <div class="topline"><h1>Recipes</h1></div>
+        <div class="toolbar"><input id="search" type="search" placeholder="Search recipes or ingredients…"></div>
+        <div class="recipes" id="recipeGrid"></div>
+      </section>
+      <section id="guidelines" hidden>
+        <div class="topline"><h1>Plan Guidelines</h1></div>
+        <div class="card" style="padding:20px 24px">
+          <ul class="guidelines">
+            <li><b>Fasting window:</b> no food before 12 pm and after 8 pm.</li>
+            <li>Choose black tea or coffee without milk and sugar. Stevia is allowed.</li>
+            <li>Drink 1 litre of fennel water or detox water within the eating window.</li>
+            <li>Use no extra salt beyond the salt included in the planned meal.</li>
+            <li>If hungry: buttermilk, a small banana, coconut water or 3 dates.</li>
+            <li>Add 1 tsp extra virgin coconut oil with soaked pumpkin and flax seeds.</li>
+            <li>Prefer less-gluten foods to reduce bloating and inflammation.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const recipes = [
+      {name:"Fennel Water with Chia", category:"Drink", ingredients:"Fennel seeds, chia seeds, water", method:"Soak fennel overnight, boil and sieve, then stir in chia seeds."},
+      {name:"Mixed Dal Masala Khichdi", category:"Meal", ingredients:"Rice, mixed dals, vegetables, spices", method:"Cook rice and dals with vegetables and tempered whole spices."},
+      {name:"Besan Chilla", category:"Breakfast", ingredients:"Besan, onion, chilli, herbs, curd", method:"Make a pourable batter and cook one palm-size chilla on both sides."},
+      {name:"Ragi Chilla", category:"Breakfast", ingredients:"Ragi, oats, vegetables, buttermilk", method:"Mix a smooth batter and cook until lightly browned."},
+      {name:"Moong Detox Soup", category:"Meal", ingredients:"Whole moong, carrot, bottle gourd, ginger", method:"Pressure cook, blend smooth and season with lemon and pepper."},
+      {name:"Mexican Salad", category:"Snack", ingredients:"Rajma, vegetables, paneer, curd", method:"Boil rajma, sauté vegetables and paneer, then mix with curd."},
+      {name:"Quinoa Pulav", category:"Meal", ingredients:"Quinoa, vegetables, whole spices", method:"Cook quinoa and fold it through sautéed vegetables and spices."},
+      {name:"Paneer Bhurji", category:"Meal", ingredients:"Paneer, onion, tomato, capsicum", method:"Cook the tomato masala, fold in crumbled paneer and serve."}
+    ];
+    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const schedule = [
+      ["Fennel water","Fennel water with chia seeds","Mixed Dal Masala Khichdi","Fruit bowl","Green tea","Chana chaat","Moong Detox Soup"],
+      ["Detox water","Banana oats smoothie","Quinoa Pulav","Vegetable soup","Coconut water","Sprouts Tikki","Besan Chilla"],
+      ["Fennel water","Ragi Chilla","Mexican Salad","Buttermilk","Fruit bowl","Paneer Bhurji","Mixed Dal Masala Khichdi"],
+      ["Detox water","Besan Chilla","Vegetable soup","Green tea","Makhana","Corn Moong Dal Chaat","Quinoa Pulav"],
+      ["Fennel water","Oats Porridge","Paneer Bhurji","Buttermilk","Fruit bowl","Sprouted Moong Dhokla","Dudhi Handvo"],
+      ["Detox water","Quinoa Dosa","Chickpea Salad","Coconut water","Roasted chana","Moong Dal Chilla","Vegetable Soup"],
+      ["Fennel water","Methi Paratha","Lentil Carrot Soup","Buttermilk","Fruit bowl","Paneer Chilli","Quinoa Rajma Bowl"]
+    ];
+    let activeDay = 0;
+    function renderDays() {
+      document.getElementById("days").innerHTML = days.map((d,i) =>
+        `<button class="day ${i===activeDay?"active":""}" data-day="${i}">${d}<strong>${i+22}</strong></button>`
+      ).join("");
+      document.querySelectorAll(".day").forEach(el => el.onclick = () => { activeDay=+el.dataset.day; renderDays(); renderMeals(); });
+    }
+    function renderMeals() {
+      const names = ["Early morning","Breakfast","Mid-morning","Lunch","Afternoon","Evening","Dinner"];
+      const times = ["5:15 am","8:30 am","11:00 am","1:00 pm","3:00 pm","5:30 pm","7:30 pm"];
+      document.getElementById("dayTitle").textContent = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][activeDay];
+      document.getElementById("meals").innerHTML = names.map((name,i) =>
+        `<div class="meal"><div class="time">${times[i]}</div><div><div class="meal-name">${name}</div><div class="meal-detail">${schedule[activeDay][i]}</div></div><button class="add" aria-label="Edit ${name}">+</button></div>`
+      ).join("");
+    }
+    function renderRecipes(filter="") {
+      const q = filter.toLowerCase();
+      document.getElementById("recipeGrid").innerHTML = recipes.filter(r =>
+        (r.name+r.category+r.ingredients+r.method).toLowerCase().includes(q)
+      ).map(r =>
+        `<article class="recipe"><span class="badge">${r.category}</span><h3>${r.name}</h3><p><b>Ingredients:</b> ${r.ingredients}</p><p>${r.method}</p></article>`
+      ).join("");
+    }
+    document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b===btn));
+      ["planner","recipes","guidelines"].forEach(id => document.getElementById(id).hidden = id!==btn.dataset.page);
+    });
+    document.getElementById("search").oninput = e => renderRecipes(e.target.value);
+    document.getElementById("prev").onclick = () => { activeDay=(activeDay+6)%7; renderDays(); renderMeals(); };
+    document.getElementById("next").onclick = () => { activeDay=(activeDay+1)%7; renderDays(); renderMeals(); };
+    renderDays(); renderMeals(); renderRecipes();
+  </script>
+</body>
+</html>
