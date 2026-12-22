@@ -47,12 +47,21 @@
     .card-head h2 { margin:0; font-size:18px; }
     .badge { border-radius:999px; background:var(--accent-soft); color:var(--accent); padding:4px 9px; font-size:12px; }
     .meals { padding:5px 18px 12px; }
-    .meal { display:grid; grid-template-columns:74px 1fr 34px; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); }
+    .meal { display:grid; grid-template-columns:74px 1fr auto; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--border); }
     .meal:last-child { border:0; }
     .time { color:var(--muted); font-size:12px; }
     .meal-name { font-weight:bold; }
     .meal-detail { color:var(--muted); font-size:13px; }
-    .add { width:32px; height:32px; border:1px solid var(--border); border-radius:50%; background:var(--surface); }
+    .protein-pill { justify-self:end; border-radius:999px; background:var(--accent-soft); color:var(--accent); padding:4px 9px; font-size:12px; white-space:nowrap; }
+    .recipe-link { border:0; background:none; padding:0; color:var(--accent); text-decoration:underline; text-align:left; }
+    .log-controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+    .log-controls label { display:grid; gap:6px; color:var(--muted); font-size:13px; }
+    .log-controls input,.log-controls select { width:100%; border:1px solid var(--border); border-radius:11px; background:var(--surface); padding:11px 13px; color:var(--ink); }
+    .food-option { display:flex; flex-direction:column; gap:12px; }
+    .food-option h3 { margin:0; }
+    .food-option button.add-food { margin-top:auto; border:1px solid var(--accent); border-radius:10px; background:var(--accent); color:white; padding:9px 12px; }
+    .clear-slot { margin-top:10px; border:1px solid var(--border); border-radius:9px; background:var(--surface); color:var(--muted); padding:8px 10px; }
+    .subtle { color:var(--muted); font-size:13px; }
     .quick { padding:16px; }
     .quick h3 { margin:0 0 12px; }
     .tip { border-radius:12px; background:var(--surface-2); padding:14px; margin-top:10px; font-size:14px; }
@@ -82,7 +91,8 @@
       .today { display:none; }
       .day-strip { gap:4px; }
       .day { min-height:58px; font-size:11px; }
-      .meal { grid-template-columns:60px 1fr 34px; }
+      .meal { grid-template-columns:60px 1fr auto; }
+      .log-controls { grid-template-columns:1fr; }
       .recipes { grid-template-columns:1fr; }
     }
   </style>
@@ -93,6 +103,7 @@
       <div class="brand"><div class="brand-mark">R</div><div><strong>Recipe Book</strong><span>Weekly Planner</span></div></div>
       <nav>
         <button class="active" data-page="planner">▦ Planner</button>
+        <button data-page="foodlog">＋ Food log</button>
         <button data-page="recipes">◫ Recipes</button>
         <button data-page="guidelines">◎ Guidelines</button>
       </nav>
@@ -106,7 +117,7 @@
         <div class="day-strip" id="days"></div>
         <div class="grid">
           <div class="card">
-            <div class="card-head"><h2 id="dayTitle">Monday</h2><span class="badge" id="target">~91 g protein</span></div>
+            <div class="card-head"><h2 id="dayTitle">Monday</h2><span class="badge" id="target">0 / 91 g logged</span></div>
             <div class="meals" id="meals"></div>
           </div>
           <div class="card quick">
@@ -116,6 +127,24 @@
             <div class="tip"><strong>Keep in mind</strong><br>Use no extra salt and include one high-potassium food.</div>
           </div>
         </div>
+      </section>
+      <section id="foodlog" hidden>
+        <div class="topline"><h1>Food Log</h1></div>
+        <div class="card" style="padding:18px;margin-bottom:16px">
+          <h2 style="margin:0 0 8px;font-size:19px">Add food to <span id="logDay">Monday</span></h2>
+          <p class="subtle" style="margin:0 0 14px">Choose a meal slot, then add what you ate. Adding another item to the same slot replaces it. Protein uses the notebook’s approximate per-meal amounts. Your log is saved in this browser.</p>
+          <div class="log-controls">
+            <label>Meal slot
+              <select id="logSlot"></select>
+            </label>
+            <label>Find a food
+              <input id="foodSearch" type="search" placeholder="Search foods or recipes…">
+            </label>
+          </div>
+          <button class="clear-slot" id="clearSlot">Clear this meal from today’s log</button>
+          <div class="subtle" id="logStatus" role="status" aria-live="polite"></div>
+        </div>
+        <div class="recipes" id="foodList"></div>
       </section>
       <section id="recipes" hidden>
         <div class="topline"><h1>Recipes</h1></div>
@@ -147,7 +176,8 @@
       {name:"Moong Detox Soup", category:"Meal", ingredients:"Whole moong, carrot, bottle gourd, ginger", method:"Pressure cook, blend smooth and season with lemon and pepper."},
       {name:"Mexican Salad", category:"Snack", ingredients:"Rajma, vegetables, paneer, curd", method:"Boil rajma, sauté vegetables and paneer, then mix with curd."},
       {name:"Quinoa Pulav", category:"Meal", ingredients:"Quinoa, vegetables, whole spices", method:"Cook quinoa and fold it through sautéed vegetables and spices."},
-      {name:"Paneer Bhurji", category:"Meal", ingredients:"Paneer, onion, tomato, capsicum", method:"Cook the tomato masala, fold in crumbled paneer and serve."}
+      {name:"Paneer Bhurji", category:"Meal", ingredients:"Paneer, onion, tomato, capsicum", method:"Cook the tomato masala, fold in crumbled paneer and serve."},
+      {name:"Banana Oats Smoothie", category:"Drink", ingredients:"Milk 200 ml, rolled oats 10 g, 1 medium banana, stevia or 1 tsp honey", method:"Blend the milk, banana and oats until smooth. Use stevia instead of honey if advised by your dietitian."}
     ];
     const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
     const schedule = [
@@ -159,6 +189,20 @@
       ["Detox water","Quinoa Dosa","Chickpea Salad","Coconut water","Roasted chana","Moong Dal Chilla","Vegetable Soup"],
       ["Fennel water","Methi Paratha","Lentil Carrot Soup","Buttermilk","Fruit bowl","Paneer Chilli","Quinoa Rajma Bowl"]
     ];
+    const mealNames = ["Early morning","Breakfast","Mid-morning","Lunch","Afternoon","Evening","Dinner"];
+    const mealTimes = ["5:15 am","8:30 am","11:00 am","1:00 pm","3:00 pm","5:30 pm","7:30 pm"];
+    const proteinTargets = [3,16,12,22,4,8,26];
+    const dayNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+    const foodCatalog = [...new Map(
+      [...schedule.flat(), ...recipes.map(recipe => recipe.name)].map(food => [food.toLowerCase(), food])
+    ).values()];
+    let foodLog = {};
+    try {
+      const savedLog = JSON.parse(localStorage.getItem("foodLog") || "{}");
+      if (savedLog && typeof savedLog === "object" && !Array.isArray(savedLog)) foodLog = savedLog;
+    } catch (error) {
+      document.getElementById("logStatus").textContent = "Saved food log could not be read; new entries will start fresh.";
+    }
     let activeDay = 0;
     function renderDays() {
       document.getElementById("days").innerHTML = days.map((d,i) =>
@@ -166,27 +210,127 @@
       ).join("");
       document.querySelectorAll(".day").forEach(el => el.onclick = () => { activeDay=+el.dataset.day; renderDays(); renderMeals(); });
     }
+    function recipeFor(food) {
+      const normalized = food.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const aliases = {
+        fennelwater: "Fennel Water with Chia",
+        fennelwaterwithchiaseeds: "Fennel Water with Chia",
+        bananaoatssmoothie: "Banana Oats Smoothie"
+      };
+      const alias = aliases[normalized];
+      return recipes.find(recipe =>
+        recipe.name.toLowerCase() === food.toLowerCase() ||
+        recipe.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalized ||
+        recipe.name === alias
+      );
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+    function openPage(page) {
+      document.querySelectorAll("nav button").forEach(button =>
+        button.classList.toggle("active", button.dataset.page === page)
+      );
+      ["planner","foodlog","recipes","guidelines"].forEach(id =>
+        document.getElementById(id).hidden = id !== page
+      );
+    }
+    function openRecipe(food) {
+      const recipe = recipeFor(food);
+      if (!recipe) return;
+      openPage("recipes");
+      const search = document.getElementById("search");
+      search.value = recipe.name;
+      renderRecipes(recipe.name);
+      document.getElementById(`recipe-${recipe.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`)
+        ?.scrollIntoView({block:"center"});
+    }
     function renderMeals() {
-      const names = ["Early morning","Breakfast","Mid-morning","Lunch","Afternoon","Evening","Dinner"];
-      const times = ["5:15 am","8:30 am","11:00 am","1:00 pm","3:00 pm","5:30 pm","7:30 pm"];
-      document.getElementById("dayTitle").textContent = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][activeDay];
-      document.getElementById("meals").innerHTML = names.map((name,i) =>
-        `<div class="meal"><div class="time">${times[i]}</div><div><div class="meal-name">${name}</div><div class="meal-detail">${schedule[activeDay][i]}</div></div><button class="add" aria-label="Edit ${name}">+</button></div>`
+      const logged = foodLog[activeDay] || {};
+      const proteinTotal = Object.keys(logged).reduce((total, slot) =>
+        total + (logged[slot] ? proteinTargets[Number(slot)] || 0 : 0), 0
+      );
+      document.getElementById("dayTitle").textContent = dayNames[activeDay];
+      document.getElementById("logDay").textContent = dayNames[activeDay];
+      document.getElementById("target").textContent = `${proteinTotal} / 91 g logged`;
+      document.getElementById("meals").innerHTML = mealNames.map((name,i) => {
+        const planFood = schedule[activeDay][i];
+        const eatenFood = logged[i];
+        const food = eatenFood || planFood;
+        const recipe = recipeFor(food);
+        const displayFood = recipe
+          ? `<button class="recipe-link" data-recipe="${recipe.name}">${escapeHtml(food)}</button>`
+          : escapeHtml(food);
+        return `<div class="meal"><div class="time">${mealTimes[i]}</div><div><div class="meal-name">${name}</div><div class="meal-detail">${eatenFood ? "Logged: " : "Plan: "}${displayFood}</div></div><span class="protein-pill">${proteinTargets[i]} g protein</span></div>`;
+      }).join("");
+      document.querySelectorAll("[data-recipe]").forEach(button =>
+        button.onclick = () => openRecipe(button.dataset.recipe)
+      );
+      renderFoods(document.getElementById("foodSearch").value);
+      renderLogSlots();
+    }
+    function renderLogSlots() {
+      const select = document.getElementById("logSlot");
+      const selected = select.value || "1";
+      select.innerHTML = mealNames.map((name,i) =>
+        `<option value="${i}"${String(i) === selected ? " selected" : ""}>${name} · ${proteinTargets[i]} g</option>`
       ).join("");
+    }
+    function addFood(food) {
+      const slot = document.getElementById("logSlot").value;
+      if (!foodCatalog.includes(food)) return;
+      if (!foodLog[activeDay] || typeof foodLog[activeDay] !== "object") foodLog[activeDay] = {};
+      foodLog[activeDay][slot] = food;
+      try {
+        localStorage.setItem("foodLog", JSON.stringify(foodLog));
+        document.getElementById("logStatus").textContent = `${food} added to ${mealNames[slot]} for ${dayNames[activeDay]}.`;
+      } catch (error) {
+        document.getElementById("logStatus").textContent = "Could not save this entry in this browser.";
+      }
+      renderMeals();
+    }
+    function renderFoods(filter="") {
+      const query = filter.toLowerCase();
+      document.getElementById("foodList").innerHTML = foodCatalog.filter(food =>
+        food.toLowerCase().includes(query)
+      ).map(food => {
+        const recipe = recipeFor(food);
+        const slot = document.getElementById("logSlot").value || "1";
+        const logged = foodLog[activeDay] && foodLog[activeDay][slot] === food;
+        return `<article class="recipe food-option"><span class="badge">${recipe ? "Recipe" : "Food"}</span><h3>${escapeHtml(food)}</h3>${recipe ? `<button class="recipe-link food-recipe" data-recipe="${recipe.name}">View recipe</button>` : ""}<span class="subtle">Adds ${proteinTargets[slot]} g for ${mealNames[slot]}</span><button class="add-food" data-food="${escapeHtml(food)}">${logged ? "Added to log" : "Add to today’s log"}</button></article>`;
+      }).join("");
+      document.querySelectorAll("[data-food]").forEach(button =>
+        button.onclick = () => addFood(button.dataset.food)
+      );
+      document.querySelectorAll(".food-recipe").forEach(button =>
+        button.onclick = () => openRecipe(button.dataset.recipe)
+      );
     }
     function renderRecipes(filter="") {
       const q = filter.toLowerCase();
       document.getElementById("recipeGrid").innerHTML = recipes.filter(r =>
         (r.name+r.category+r.ingredients+r.method).toLowerCase().includes(q)
       ).map(r =>
-        `<article class="recipe"><span class="badge">${r.category}</span><h3>${r.name}</h3><p><b>Ingredients:</b> ${r.ingredients}</p><p>${r.method}</p></article>`
+        `<article class="recipe" id="recipe-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}"><span class="badge">${r.category}</span><h3>${r.name}</h3><p><b>Ingredients:</b> ${r.ingredients}</p><p>${r.method}</p></article>`
       ).join("");
     }
-    document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => {
-      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b===btn));
-      ["planner","recipes","guidelines"].forEach(id => document.getElementById(id).hidden = id!==btn.dataset.page);
-    });
+    document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => openPage(btn.dataset.page));
     document.getElementById("search").oninput = e => renderRecipes(e.target.value);
+    document.getElementById("foodSearch").oninput = e => renderFoods(e.target.value);
+    document.getElementById("logSlot").onchange = () => renderFoods(document.getElementById("foodSearch").value);
+    document.getElementById("clearSlot").onclick = () => {
+      const slot = document.getElementById("logSlot").value;
+      if (foodLog[activeDay]) delete foodLog[activeDay][slot];
+      try {
+        localStorage.setItem("foodLog", JSON.stringify(foodLog));
+        document.getElementById("logStatus").textContent = `${mealNames[slot]} cleared for ${dayNames[activeDay]}.`;
+      } catch (error) {
+        document.getElementById("logStatus").textContent = "Could not save this change in this browser.";
+      }
+      renderMeals();
+    };
     document.getElementById("prev").onclick = () => { activeDay=(activeDay+6)%7; renderDays(); renderMeals(); };
     document.getElementById("next").onclick = () => { activeDay=(activeDay+1)%7; renderDays(); renderMeals(); };
     renderDays(); renderMeals(); renderRecipes();
