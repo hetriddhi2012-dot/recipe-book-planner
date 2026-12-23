@@ -67,6 +67,11 @@
     .quick h3 { margin:0 0 12px; }
     .tip { border-radius:12px; background:var(--surface-2); padding:14px; margin-top:10px; font-size:14px; }
     .tip strong { color:var(--accent); }
+    .workout-card { margin-top:20px; padding:18px; }
+    .workout-card h2 { margin:0 0 12px; font-size:19px; }
+    .exercise-row { display:grid; grid-template-columns:1fr auto; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .exercise-row:last-child { border-bottom:0; }
+    .exercise-dose { color:var(--muted); white-space:nowrap; }
     [hidden] { display:none !important; }
     .toolbar { display:flex; gap:10px; margin-bottom:16px; }
     .toolbar input { flex:1; min-width:0; border:1px solid var(--border); border-radius:11px; background:var(--surface); padding:11px 13px; }
@@ -128,6 +133,10 @@
             <div class="tip"><strong>Keep in mind</strong><br>Use no extra salt and include one high-potassium food.</div>
           </div>
         </div>
+        <section class="card workout-card" id="workoutCard" hidden aria-labelledby="workoutTitle">
+          <h2 id="workoutTitle"></h2>
+          <div id="workoutExercises"></div>
+        </section>
       </section>
       <section id="foodlog" hidden>
         <div class="topline"><h1>Food Log</h1></div>
@@ -250,6 +259,30 @@
     const mealTimes = ["5:15 am","8:30 am","11:00 am","1:00 pm","3:00 pm","5:30 pm","7:30 pm"];
     const proteinTargets = [3,16,12,22,4,8,26];
     const dayNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+    const workouts = {
+      1: [
+        ["Cable Chest Fly","2 × 10"],
+        ["Single Arm Row","2 × 8 each"],
+        ["Hammer Curl","2 × 10"],
+        ["Concentration Curl","2 × 8 each"],
+        ["Lateral Raise","2 × 8"],
+        ["Triceps Extension","2 × 8"],
+        ["Dead Bugs","2 × 8 each"],
+        ["Lateral Woodchop","2 × 8 each"],
+        ["Plank","2 × 15–20 sec"]
+      ],
+      3: [
+        ["Glute Bridges","2 × 12"],
+        ["Bodyweight Squats","2 × 8"],
+        ["Reverse Lunges","2 × 6 each"],
+        ["Wall Sits","2 × 20 sec"],
+        ["High Cable Row","2 × 8"],
+        ["Bent Over Row","2 × 8"],
+        ["Pulse-Ups","2 × 8"],
+        ["Climber Taps","2 × 8 each"],
+        ["Plank","2 × 15–20 sec"]
+      ]
+    };
     const foodCatalog = [...new Map(
       [...schedule.flat(2), ...recipes.map(recipe => recipe.name)].map(food => [food.toLowerCase(), food])
     ).values()];
@@ -314,6 +347,15 @@
       document.getElementById("dayTitle").textContent = dayNames[activeDay];
       document.getElementById("logDay").textContent = dayNames[activeDay];
       document.getElementById("target").textContent = `${proteinTotal} / 91 g logged`;
+      const workout = workouts[activeDay];
+      const workoutCard = document.getElementById("workoutCard");
+      workoutCard.hidden = !workout;
+      if (workout) {
+        document.getElementById("workoutTitle").textContent = `${dayNames[activeDay]} workout`;
+        document.getElementById("workoutExercises").innerHTML = workout.map(([exercise, dose]) =>
+          `<div class="exercise-row"><span>${exercise}</span><span class="exercise-dose">${dose}</span></div>`
+        ).join("");
+      }
       document.getElementById("meals").innerHTML = mealNames.map((name,i) => {
         const planFoods = schedule[activeDay][i];
         const eatenFood = logged[i];
