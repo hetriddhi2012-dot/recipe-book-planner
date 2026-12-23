@@ -52,6 +52,7 @@
     .time { color:var(--muted); font-size:12px; }
     .meal-name { font-weight:bold; }
     .meal-detail { color:var(--muted); font-size:13px; }
+    .or { color:var(--muted); font-style:italic; margin:0 6px; }
     .protein-pill { justify-self:end; border-radius:999px; background:var(--accent-soft); color:var(--accent); padding:4px 9px; font-size:12px; white-space:nowrap; }
     .recipe-link { border:0; background:none; padding:0; color:var(--accent); text-decoration:underline; text-align:left; }
     .log-controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
@@ -181,20 +182,76 @@
     ];
     const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
     const schedule = [
-      ["Fennel water","Fennel water with chia seeds","Fruit bowl","Mixed Dal Masala Khichdi","Green tea","Chana chaat","Moong Detox Soup"],
-      ["Detox water","Banana oats smoothie","Quinoa Pulav","Vegetable soup","Coconut water","Sprouts Tikki","Besan Chilla"],
-      ["Fennel water","Ragi Chilla","Mexican Salad","Buttermilk","Fruit bowl","Paneer Bhurji","Mixed Dal Masala Khichdi"],
-      ["Detox water","Besan Chilla","Vegetable soup","Green tea","Makhana","Corn Moong Dal Chaat","Quinoa Pulav"],
-      ["Fennel water","Oats Porridge","Paneer Bhurji","Buttermilk","Fruit bowl","Sprouted Moong Dhokla","Dudhi Handvo"],
-      ["Detox water","Quinoa Dosa","Chickpea Salad","Coconut water","Roasted chana","Moong Dal Chilla","Vegetable Soup"],
-      ["Fennel water","Methi Paratha","Lentil Carrot Soup","Buttermilk","Fruit bowl","Paneer Chilli","Quinoa Rajma Bowl"]
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Multigrain khakhra 2 + milk 1 glass","Cornflakes in milk 1 bowl (230 g)","Milk with muesli"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Sabji 1 bowl + bajra/jowar roti or bhakhri + salad/buttermilk","Multigrain roti 2 + sabji 150 g + salad/buttermilk","Brown rice pulav/biryani 200 g + cucumber curd raita 150 g"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Mix dal masala khichdi 200 g + curd 1 katori","Besan kadhi"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Banana milkshake / smoothie 200 g","Veg poha (without potato) 200 g"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Multigrain roti 2 + dal 100 g + sabji 150 g + salad/buttermilk","Sabji + dal + salad + jowar rotlo or bajri roti"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Amaranth / ragi upma 200 g + curd 150 g","Sama / moriyo khichdi 200 g"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Multigrain khakhra 2 + milk 1 glass","Cornflakes in milk 1 bowl (230 g)","Milk with muesli"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Sabji 1 bowl + bajra/jowar roti or bhakhri + salad/buttermilk","Multigrain roti 2 + sabji 150 g + salad/buttermilk","Brown rice pulav/biryani 200 g + cucumber curd raita 150 g"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Mix dal masala khichdi 200 g + curd 1 katori","Besan kadhi"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Banana milkshake / smoothie 200 g","Veg poha (without potato) 200 g"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Multigrain roti 2 + dal 100 g + sabji 150 g + salad/buttermilk","Sabji + dal + salad + jowar rotlo or bajri roti"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Amaranth / ragi upma 200 g + curd 150 g","Sama / moriyo khichdi 200 g"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Multigrain khakhra 2 + milk 1 glass","Cornflakes in milk 1 bowl (230 g)","Milk with muesli"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Sabji 1 bowl + bajra/jowar roti or bhakhri + salad/buttermilk","Multigrain roti 2 + sabji 150 g + salad/buttermilk","Brown rice pulav/biryani 200 g + cucumber curd raita 150 g"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Mix dal masala khichdi 200 g + curd 1 katori","Besan kadhi"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Banana milkshake / smoothie 200 g","Veg poha (without potato) 200 g"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Multigrain roti 2 + dal 100 g + sabji 150 g + salad/buttermilk","Sabji + dal + salad + jowar rotlo or bajri roti"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Amaranth / ragi upma 200 g + curd 150 g","Sama / moriyo khichdi 200 g"]
+      ],
+      [
+        ["Fennel water with chia seeds + extra virgin coconut oil + soaked pumpkin seeds + black sesame seeds"],
+        ["Multigrain khakhra 2 + milk 1 glass","Cornflakes in milk 1 bowl (230 g)","Milk with muesli"],
+        ["Walnut 4 halves or almonds 5","Sautéed paneer 50 g or roasted chana 30 g"],
+        ["Sabji 1 bowl + bajra/jowar roti or bhakhri + salad/buttermilk","Multigrain roti 2 + sabji 150 g + salad/buttermilk","Brown rice pulav/biryani 200 g + cucumber curd raita 150 g"],
+        ["Buttermilk 200 ml","Green tea / tea / coffee / warm water"],
+        ["Fruit bowl 150 g","Makhana (roasted) 30 g","Roasted chana 30 g","Mamra / popcorn"],
+        ["Mix dal masala khichdi 200 g + curd 1 katori","Besan kadhi"]
+      ]
     ];
     const mealNames = ["Early morning","Breakfast","Mid-morning","Lunch","Afternoon","Evening","Dinner"];
     const mealTimes = ["5:15 am","8:30 am","11:00 am","1:00 pm","3:00 pm","5:30 pm","7:30 pm"];
     const proteinTargets = [3,16,12,22,4,8,26];
     const dayNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
     const foodCatalog = [...new Map(
-      [...schedule.flat(), ...recipes.map(recipe => recipe.name)].map(food => [food.toLowerCase(), food])
+      [...schedule.flat(2), ...recipes.map(recipe => recipe.name)].map(food => [food.toLowerCase(), food])
     ).values()];
     let foodLog = {};
     try {
@@ -215,12 +272,14 @@
       const aliases = {
         fennelwater: "Fennel Water with Chia",
         fennelwaterwithchiaseeds: "Fennel Water with Chia",
-        bananaoatssmoothie: "Banana Oats Smoothie"
+        bananaoatssmoothie: "Banana Oats Smoothie",
+        bananamilkshakesmoothie: "Banana Oats Smoothie",
+        mixdalmasalakhichdi: "Mixed Dal Masala Khichdi"
       };
-      const alias = aliases[normalized];
+      const alias = Object.entries(aliases).find(([key]) => normalized.includes(key))?.[1];
       return recipes.find(recipe =>
         recipe.name.toLowerCase() === food.toLowerCase() ||
-        recipe.name.toLowerCase().replace(/[^a-z0-9]/g, "") === normalized ||
+        normalized.includes(recipe.name.toLowerCase().replace(/[^a-z0-9]/g, "")) ||
         recipe.name === alias
       );
     }
@@ -256,13 +315,16 @@
       document.getElementById("logDay").textContent = dayNames[activeDay];
       document.getElementById("target").textContent = `${proteinTotal} / 91 g logged`;
       document.getElementById("meals").innerHTML = mealNames.map((name,i) => {
-        const planFood = schedule[activeDay][i];
+        const planFoods = schedule[activeDay][i];
         const eatenFood = logged[i];
-        const food = eatenFood || planFood;
-        const recipe = recipeFor(food);
-        const displayFood = recipe
-          ? `<button class="recipe-link" data-recipe="${recipe.name}">${escapeHtml(food)}</button>`
-          : escapeHtml(food);
+        const foods = eatenFood ? [eatenFood] : planFoods;
+        const joiner = i === 0 ? " · " : '<span class="or">or</span>';
+        const displayFood = foods.map(food => {
+          const recipe = recipeFor(food);
+          return recipe
+            ? `<button class="recipe-link" data-recipe="${recipe.name}">${escapeHtml(food)}</button>`
+            : escapeHtml(food);
+        }).join(joiner);
         return `<div class="meal"><div class="time">${mealTimes[i]}</div><div><div class="meal-name">${name}</div><div class="meal-detail">${eatenFood ? "Logged: " : "Plan: "}${displayFood}</div></div><span class="protein-pill">${proteinTargets[i]} g protein</span></div>`;
       }).join("");
       document.querySelectorAll("[data-recipe]").forEach(button =>
