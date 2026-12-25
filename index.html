@@ -69,6 +69,9 @@
     [hidden] { display:none !important; }
     .toolbar { display:flex; gap:10px; margin-bottom:16px; }
     .toolbar input { flex:1; min-width:0; border:1px solid var(--border); border-radius:11px; background:var(--surface); padding:11px 13px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--muted); padding:6px 10px; font-size:12px; }
+    .chip.selected { border-color:var(--accent); background:var(--accent); color:#fff; }
     .recipes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
     .recipe { border:1px solid var(--border); background:var(--surface); border-radius:14px; padding:16px; }
     .recipe h3 { margin:0 0 5px; font-size:17px; }
@@ -148,7 +151,7 @@
       </section>
       <section id="recipes" hidden>
         <div class="topline"><h1>Recipes</h1></div>
-        <div class="toolbar"><input id="search" type="search" placeholder="Search recipes or ingredients…"></div>
+        <div class="toolbar"><input id="search" type="search" placeholder="Search recipes or ingredients…"><div id="categoryChips" class="chips"></div></div>
         <div class="recipes" id="recipeGrid"></div>
       </section>
       <section id="guidelines" hidden>
@@ -167,18 +170,16 @@
       </section>
     </main>
   </div>
+  <script src="recipes.js"></script>
   <script>
-    const recipes = [
-      {name:"Fennel Water with Chia", category:"Drink", ingredients:"Fennel seeds, chia seeds, water", method:"Soak fennel overnight, boil and sieve, then stir in chia seeds."},
-      {name:"Mixed Dal Masala Khichdi", category:"Meal", ingredients:"Rice, mixed dals, vegetables, spices", method:"Cook rice and dals with vegetables and tempered whole spices."},
-      {name:"Besan Chilla", category:"Breakfast", ingredients:"Besan, onion, chilli, herbs, curd", method:"Make a pourable batter and cook one palm-size chilla on both sides."},
-      {name:"Ragi Chilla", category:"Breakfast", ingredients:"Ragi, oats, vegetables, buttermilk", method:"Mix a smooth batter and cook until lightly browned."},
-      {name:"Moong Detox Soup", category:"Meal", ingredients:"Whole moong, carrot, bottle gourd, ginger", method:"Pressure cook, blend smooth and season with lemon and pepper."},
-      {name:"Mexican Salad", category:"Snack", ingredients:"Rajma, vegetables, paneer, curd", method:"Boil rajma, sauté vegetables and paneer, then mix with curd."},
-      {name:"Quinoa Pulav", category:"Meal", ingredients:"Quinoa, vegetables, whole spices", method:"Cook quinoa and fold it through sautéed vegetables and spices."},
-      {name:"Paneer Bhurji", category:"Meal", ingredients:"Paneer, onion, tomato, capsicum", method:"Cook the tomato masala, fold in crumbled paneer and serve."},
-      {name:"Banana Oats Smoothie", category:"Drink", ingredients:"Milk 200 ml, rolled oats 10 g, 1 medium banana, stevia or 1 tsp honey", method:"Blend the milk, banana and oats until smooth. Use stevia instead of honey if advised by your dietitian."}
-    ];
+    const recipes = window.recipeData.map(recipe => ({
+      name: recipe.t,
+      category: recipe.c,
+      ingredients: recipe.i,
+      method: recipe.s,
+      note: recipe.n
+    }));
+    let selectedCategory = "All";
     const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
     const schedule = [
       [
@@ -299,6 +300,7 @@
       const recipe = recipeFor(food);
       if (!recipe) return;
       openPage("recipes");
+      selectedCategory = "All";
       const search = document.getElementById("search");
       search.value = recipe.name;
       renderRecipes(recipe.name);
@@ -371,10 +373,21 @@
     }
     function renderRecipes(filter="") {
       const q = filter.toLowerCase();
-      document.getElementById("recipeGrid").innerHTML = recipes.filter(r =>
-        (r.name+r.category+r.ingredients+r.method).toLowerCase().includes(q)
+      const categories = ["All", ...new Set(recipes.map(recipe => recipe.category))];
+      document.getElementById("categoryChips").innerHTML = categories.map(category =>
+        `<button class="chip ${category === selectedCategory ? "selected" : ""}" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`
+      ).join("");
+      document.querySelectorAll("[data-category]").forEach(button => {
+        button.onclick = () => {
+          selectedCategory = button.dataset.category;
+          renderRecipes(document.getElementById("search").value);
+        };
+      });
+      document.getElementById("recipeGrid").innerHTML = recipes.filter(recipe =>
+        (selectedCategory === "All" || recipe.category === selectedCategory) &&
+        (recipe.name + recipe.category + recipe.ingredients.join(" ") + recipe.method.join(" ") + (recipe.note || "")).toLowerCase().includes(q)
       ).map(r =>
-        `<article class="recipe" id="recipe-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}"><span class="badge">${r.category}</span><h3>${r.name}</h3><p><b>Ingredients:</b> ${r.ingredients}</p><p>${r.method}</p></article>`
+        `<article class="recipe" id="recipe-${r.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}"><span class="badge">${escapeHtml(r.category)}</span><h3>${escapeHtml(r.name)}</h3><b>Ingredients</b><ul>${r.ingredients.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul><b>Method</b><ol>${r.method.map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>${r.note ? `<p class="subtle"><i>${escapeHtml(r.note)}</i></p>` : ""}</article>`
       ).join("");
     }
     document.querySelectorAll("nav button").forEach(btn => btn.onclick = () => openPage(btn.dataset.page));
